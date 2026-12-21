@@ -56,6 +56,7 @@
   "devDependencies": {
     "@qualweb/core": "^0.8.4",
     "@qualweb/locale": "0.2.2",
+    "@qualweb/qw-element": "0.3.2",
     "@qualweb/qw-page": "0.3.2",
     "@qualweb/util": "0.6.4",
     "@tsconfig/recommended": "^1.0.3",
