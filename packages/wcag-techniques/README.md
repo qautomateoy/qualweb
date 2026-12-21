@@ -2,6 +2,28 @@
 
 Implementation of the [WCAG 2.1 techniques](https://www.w3.org/WAI/WCAG21/Techniques/).
 
+## WCAG 2.2 profile (QAutomate fork)
+
+Use the build from this fork for the optional [WCAG 2.2 checks](https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/). The upstream npm package is not a substitute for this build.
+
+```typescript
+const module22 = new WCAGTechniques({ wcagVersion: '2.2', levels: ['A', 'AA'] });
+```
+
+By default the legacy techniques are unchanged. In 2.2, the module drops 4.1.1 (Parsing) and omits T16 because generic HTML validation errors do not establish a 4.1.2 violation. It keeps other criteria on the remaining shared techniques and registers `QW-WCAG-22-` followed by the criterion number without dots. Set `wcag22Only: true` to run only the new checks. Standard `include`, `exclude`, `principles` and `levels` filters apply.
+
+| Level | Criteria | Evidence |
+| --- | --- | --- |
+| A | 3.2.6, 3.3.7 | Help order and region; common autocomplete field types and filled state. Compare checkpoints in the caller, not across unrelated processes. |
+| AA | 2.4.11, 2.5.7, 2.5.8, 3.3.8 | Focus obstruction samples, drag candidates, target geometry and spacing, authentication prompts. |
+| AAA | 2.4.12, 2.4.13, 3.3.9 | Partial focus obstruction, outline clues and enhanced authentication review. |
+
+Focus checks sample the current `:focus-visible` element. Move focus with a keyboard before evaluating; the runner never drives the page. A geometry failure for 2.5.8 still needs review for exceptions. Warnings are manual review requests, not violations. A pass concerns only the measured sample; an empty result is not a pass. No rule certifies conformance. The rules do not export form values in their evidence.
+
+Focus sampling ignores zero-opacity layers. Overlapping layers that ignore pointer events can trigger review because their paint order is uncertain. Clipped target shapes also require review rather than a pass based on their bounding box.
+
+After building, run `../../node_modules/.bin/mocha --no-config --require ts-node/register test/wcag22.spec.ts` from this package with Chromium available to Puppeteer.
+
 ## How to use
 
 This package is intended to be used with [@qualweb/core](https://github.com/qualweb/core).

@@ -3,11 +3,21 @@ import type { TestingData, HTMLValidationReport } from '@qualweb/core/evaluation
 import { Tester } from '@qualweb/core/evaluation';
 import mapping from './mapping';
 import * as techniques from '../techniques';
+import type { WCAGOptions } from '../WcagTechniquesRunner';
+import { createTechniques22, Technique22 } from './wcag22';
 
 export class WCAGTechniquesTester extends Tester {
-  public init(translator: ModuleTranslator): this {
+  public init(translator: ModuleTranslator, options: WCAGOptions = {}): this {
+    if (options.wcagVersion === '2.2') {
+      for (const rule of createTechniques22(translator)) {
+        this.assertions.set(rule.getCode(), rule);
+        this.toExecute[rule.getCode()] = true;
+      }
+      if (options.wcag22Only) return this;
+    }
     for (const technique in techniques) {
       const techniqueObject = new techniques[technique as keyof typeof techniques](translator);
+      if (options.wcagVersion === '2.2' && !techniqueObject.removeParsing()) continue;
       this.assertions.set(techniqueObject.getCode(), techniqueObject);
       this.toExecute[techniqueObject.getCode()] = true;
     }
@@ -15,6 +25,12 @@ export class WCAGTechniquesTester extends Tester {
   }
 
   public execute(data: TestingData): void {
+    for (const rule of this.assertions.values()) {
+      if (rule instanceof Technique22 && this.toExecute[rule.getCode()]) {
+        rule.execute();
+        this.report.addAssertionResult(rule);
+      }
+    }
     this.executeTechniques();
     this.checkHTMLValidation(data.validation);
     this.checkForUnwantedTabs(!!data.newTabWasOpen);

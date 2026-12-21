@@ -9,10 +9,10 @@ abstract class Technique extends Guideline {
   protected readonly technique: Assertion;
   private readonly translator: ModuleTranslator;
 
-  constructor(translator: ModuleTranslator) {
+  constructor(translator: ModuleTranslator, definition?: Assertion) {
     super();
     this.translator = translator;
-    const technique = techniques[new.target.name as keyof typeof techniques] as Assertion;
+    const technique = definition ?? structuredClone(techniques[new.target.name as keyof typeof techniques]) as Assertion;
     technique.metadata.passed = 0;
     technique.metadata.warning = 0;
     technique.metadata.failed = 0;
@@ -35,6 +35,13 @@ abstract class Technique extends Guideline {
 
   public getMapping(): string {
     return this.technique.mapping;
+  }
+
+  public removeParsing(): boolean {
+    if (this.getCode() === 'QW-WCAG-T16') return false;
+    const metadata = this.technique.metadata;
+    metadata['success-criteria'] = metadata['success-criteria'].filter(criterion => criterion.name !== '4.1.1');
+    return metadata['success-criteria'].length > 0;
   }
 
   public hasPrincipleAndLevels(principles: Principle[], levels: Level[]): boolean {
